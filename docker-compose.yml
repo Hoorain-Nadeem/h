@@ -1,0 +1,21 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+  server:
+    build: ./server
+    environment:
+      MONGO_URI: mongodb://mongo:27017/maintainiq
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      NODE_ENV: production
+    volumes: [uploads:/app/uploads]
+    depends_on: [mongo]
+  client:
+    build: ./client
+    ports: ["8080:80"]
+    depends_on: [server]
+volumes:
+  mongo-data:
+  uploads:
